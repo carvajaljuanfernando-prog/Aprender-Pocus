@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual FoCUS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: una columna de lectura; figuras en panel oscuro como pantalla de ecógrafo */
+  --paper:#f3f5f8; --panel:#ffffff; --ink:#0d2b45; --text:#1f2d3b; --muted:#5b6b7c;
+  --accent:#9a6a17; --line:#d3dbe4; --navy:#0d2b45; --gold:#e8b860;
+  --ok:#1f7a4d; --warn:#a15c00; --bad:#b3261e; --tint:#fbf3e3;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#071827; --panel:#0c2439; --ink:#f2f6fa; --text:#dbe5ef; --muted:#9bafc3;
+    --accent:#e8b860; --line:#1e3b57; --ok:#5fd09a; --warn:#f0b354; --bad:#ff8a80; --tint:#12304a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#071827; --panel:#0c2439; --ink:#f2f6fa; --text:#dbe5ef; --muted:#9bafc3;
+  --accent:#e8b860; --line:#1e3b57; --ok:#5fd09a; --warn:#f0b354; --bad:#ff8a80; --tint:#12304a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--text);font-family:var(--body);font-size:17px;line-height:1.6}
+.cover{background:var(--navy);color:#f2f6fa;padding:44px 20px 36px}
+.cover-in,.wrap{max-width:720px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 10px}
+.cover h1{font-family:var(--display);font-size:clamp(34px,8vw,54px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.cover p{margin:0 0 8px;max-width:56ch;color:#cfdbe7}
+.cover .by{font-size:14px;color:#9bb0c5;margin-top:18px}
+.toc{position:sticky;top:0;z-index:5;background:var(--navy);border-top:1px solid #1e3b57;overflow-x:auto;white-space:nowrap;padding:8px 12px;display:flex;gap:6px}
+.toc a{font-family:var(--mono);font-size:13px;color:#dbe5ef;text-decoration:none;padding:7px 11px;border:1px solid #2b4a69;border-radius:999px;flex:none}
+.toc a:hover,.toc a:focus-visible{border-color:var(--gold);color:var(--gold);outline:none}
+main{padding:8px 18px 60px}
+section{padding-top:34px}
+h2{font-family:var(--display);color:var(--ink);font-size:clamp(25px,5.6vw,32px);line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h2 .n{display:block;font-family:var(--mono);font-size:13px;font-weight:500;color:var(--accent);letter-spacing:.08em;margin-bottom:6px}
+h3{font-family:var(--display);color:var(--ink);font-size:21px;line-height:1.2;margin:30px 0 6px;text-wrap:balance}
+h4{font-size:14px;font-family:var(--mono);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:18px 0 4px}
+p{margin:0 0 12px}
+.lead{font-size:18.5px;color:var(--ink)}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin-bottom:5px}
+strong{color:var(--ink)}
+a{color:var(--accent)}
+figure{margin:18px 0 20px}
+figure svg{display:block;width:100%;height:auto;border-radius:10px}
+figcaption{font-size:14.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+figcaption b{color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:13px 15px;margin:16px 0}
+.box>:last-child{margin-bottom:0}
+.box .t{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.box.bad{border-left-color:var(--bad)} .box.bad .t{color:var(--bad)}
+.box.ok{border-left-color:var(--ok)} .box.ok .t{color:var(--ok)}
+.tw{overflow-x:auto;margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--tint)}
+tr:last-child td{border-bottom:0}
+td.num,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:13px 15px}
+.card h4{margin-top:0}
+.card>:last-child{margin-bottom:0}
+.view{border-top:2px solid var(--ink);margin-top:36px;padding-top:4px}
+.view h3{margin-top:14px}
+.tag{display:inline-block;font-family:var(--mono);font-size:12.5px;background:var(--tint);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin:0 4px 4px 0}
+.check label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+pre.report{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;font-family:var(--mono);font-size:13.5px;line-height:1.55;white-space:pre-wrap;margin:12px 0}
+button{font:600 15px var(--body);background:var(--navy);color:#f2f6fa;border:1px solid var(--navy);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;margin:12px 0}
+.q p.qq{font-weight:600;color:var(--ink);margin-bottom:8px}
+.q .opt{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:1px solid var(--line);font-weight:400;margin:6px 0;line-height:1.4}
+.q .opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ink);font-weight:600}
+.q .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.q .why{font-size:15px;color:var(--muted);margin:8px 0 0;display:none}
+.q.done .why{display:block}
+#score{font-family:var(--mono);font-size:15px;color:var(--ink);background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:10px 12px;position:sticky;bottom:10px}
+.refs li{font-size:15px;margin-bottom:9px}
+footer{max-width:720px;margin:0 auto;padding:0 18px 40px;font-size:13.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="cover-in">
+    <p class="eyebrow">Manual de prelectura · Taller práctico</p>
+    <h1>Manual FoCUS</h1>
+    <p>Ecocardiografía enfocada para el médico hospitalario de cardiología: cómo adquirir cinco vistas y responder cinco preguntas en el paciente urgente u hospitalizado.</p>
+    <p class="by">Dr. Juan Fernando Carvajal Estupiñán, cardiólogo · Versión 1, diciembre de 2026 · Ilustraciones esquemáticas originales</p>
+  </div>
+</header>
+<nav class="toc" aria-label="Capítulos">
+  <a href="#c1">1 Qué es</a><a href="#c2">2 Equipo</a><a href="#c3">3 Mano</a><a href="#c4">4 Vistas</a><a href="#c5">5 Preguntas</a><a href="#c6">6 Medidas</a><a href="#c7">7 Pulmón</a><a href="#c8">8 Escenarios</a><a href="#c9">9 Límites</a><a href="#c10">10 Reporte</a><a href="#c11">11 Taller</a><a href="#c12">12 Autoevaluación</a><a href="#c13">Referencias</a>
+</nav>
+<main><div class="wrap">
+
+<section id="c0">
+  <p class="lead">Lea este manual antes del taller. Al terminar debe poder nombrar las cinco vistas, saber dónde va la sonda y hacia dónde apunta el marcador en cada una, y reconocer en un esquema los hallazgos que cambian la conducta.</p>
+  <div class="grid2">
+    <div class="card"><h4>Cinco vistas</h4><ol><li>Paraesternal eje largo</li><li>Paraesternal eje corto</li><li>Apical de cuatro cámaras</li><li>Subcostal de cuatro cámaras</li><li>Vena cava inferior</li></ol></div>
+    <div class="card"><h4>Cinco preguntas</h4><ol><li>¿El ventrículo izquierdo contrae bien?</li><li>¿El ventrículo derecho está dilatado?</li><li>¿Hay derrame pericárdico?</li><li>¿Cómo está la volemia?</li><li>¿Hay algo grueso que exija eco formal?</li></ol></div>
+  </div>
+  <p>Lectura completa: unos 45 minutos. La autoevaluación del capítulo 12 tiene 15 preguntas y se responde aquí mismo.</p>
+</section>
+
+<section id="c1">
+  <h2><span class="n">CAPÍTULO 1</span>Qué es el FoCUS y qué no es</h2>
+  <p>El FoCUS (<em>focused cardiac ultrasound</em>) es un examen ecográfico del corazón hecho por el médico tratante, al lado de la cama, con un protocolo corto y fijo. Funciona como una extensión del examen físico. Busca pocos signos, casi todos de respuesta presente o ausente, que orientan el diagnóstico y la conducta inmediata.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>FoCUS</th><th>Eco limitado</th><th>Eco completo</th></tr>
+    <tr><td><strong>Quién</strong></td><td>Médico tratante entrenado en FoCUS</td><td>Ecocardiografista</td><td>Ecocardiografista</td></tr>
+    <tr><td><strong>Pregunta</strong></td><td>Una o pocas, predefinidas</td><td>Dirigida, con estándar diagnóstico</td><td>Evaluación integral</td></tr>
+    <tr><td><strong>Resultado</strong></td><td>Presente o ausente, categorías gruesas</td><td>Cuantitativo en lo que evalúa</td><td>Cuantitativo completo</td></tr>
+    <tr><td><strong>Doppler</strong></td><td>No se requiere</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td><strong>Valor</strong></td><td>Preliminar, orienta la conducta</td><td>Definitivo</td><td>Definitivo</td></tr>
+  </table></div>
+  <h3>Lo que sí busca</h3>
+  <ul>
+    <li>Función sistólica global y tamaño del ventrículo izquierdo.</li>
+    <li>Tamaño y función global del ventrículo derecho.</li>
+    <li>Derrame pericárdico y signos de taponamiento.</li>
+    <li>Tamaño y colapso de la vena cava inferior como guía de la volemia.</li>
+    <li>Signos gruesos de enfermedad crónica o valvular evidente sin Doppler, y masas grandes.</li>
+  </ul>
+  <h3>Lo que no debe intentar</h3>
+  <ul>
+    <li>Alteraciones segmentarias sutiles de la contractilidad.</li>
+    <li>Graduar estenosis o insuficiencias valvulares.</li>
+    <li>Función diastólica, presión pulmonar por Doppler o constricción.</li>
+    <li>Descartar disección aórtica, endocarditis, trombos o tromboembolia pulmonar.</li>
+  </ul>
+  <div class="box"><div class="t">Regla de oro</div><p>El FoCUS sirve para <strong>confirmar</strong> lo que busca, casi nunca para descartar. Un FoCUS normal en un paciente con síntomas o con sospecha clínica sigue necesitando ecocardiograma formal. Un hallazgo anormal que no estaba documentado, también.</p></div>
+</section>
+
+<section id="c2">
+  <h2><span class="n">CAPÍTULO 2</span>El equipo en cinco controles</h2>
+  <p>El ultrasonido sale de la sonda, rebota en las interfases y regresa. Lo que refleja mucho se ve blanco (pericardio, válvulas calcificadas, pleura). El líquido no refleja y se ve negro (sangre, derrame). El miocardio queda en gris. El aire y el hueso bloquean el haz: por eso se trabaja entre las costillas y lejos del pulmón.</p>
+  <div class="grid2">
+    <div class="card"><h4>1. Sonda y preajuste</h4><p>Sonda sectorial de baja frecuencia (1 a 5 MHz), de huella pequeña para caber entre las costillas. Seleccione siempre el preajuste <strong>cardíaco</strong>.</p></div>
+    <div class="card"><h4>2. Marcador</h4><p>En el preajuste cardíaco el marcador de la pantalla queda a la <strong>derecha</strong>. Compruébelo: toque un borde de la sonda con gel y mire en qué lado de la pantalla aparece el movimiento.</p></div>
+    <div class="card"><h4>3. Profundidad</h4><p>Empiece en 16 cm. Ajuste hasta que la estructura de interés ocupe dos tercios de la pantalla. Suba a 20 o 24 cm un momento para buscar derrame pleural o pericárdico posterior.</p></div>
+    <div class="card"><h4>4. Ganancia</h4><p>La sangre debe verse negra y el miocardio gris medio. Con ganancia excesiva todo se vuelve blanco y se pierden los bordes. Con poca, un derrame pequeño desaparece.</p></div>
+    <div class="card"><h4>5. Congelar y guardar</h4><p>Guarde un clip de al menos tres latidos por vista. Un clip guardado se puede revisar con el docente. Una impresión de memoria no.</p></div>
+    <div class="card"><h4>Antes de empezar</h4><p>Luz baja, gel abundante, datos del paciente en el equipo y electrocardiograma conectado si el equipo lo tiene.</p></div>
+  </div>
+  <figure><svg viewBox="0 0 600 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Efecto de la profundidad sobre la imagen" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="190" fill="#0b1f33" rx="10"/>
+<g transform="translate(0,30) scale(.3333)">
+<defs><clipPath id="cd1"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/><g clip-path="url(#cd1)"><g transform="translate(300,20) scale(0.55) translate(-300,-20)"><g transform="translate(300,260) scale(.78) translate(-300,-235)">
+<path d="M105,128 Q280,62 455,118" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M-80,268 L60,222 Q225,168 372,174" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,319 L70,326 Q240,332 398,304" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,333 L66,340 Q240,346 402,317 Q470,350 552,312" fill="none" stroke="#f4f7fb" stroke-width="2.5"/>
+<path d="M372,170 Q450,152 548,160" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M384,229 Q455,216 548,223" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M398,306 Q475,336 548,298" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M384,229 L338,250" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M398,302 L352,278" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M374,170 L399,198 L385,228" fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+</g></g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="3"/></g><text x="100" y="22" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Demasiada profundidad</text><g transform="translate(200,30) scale(.3333)">
+<defs><clipPath id="cd2"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/><g clip-path="url(#cd2)"><g transform="translate(300,20) scale(1) translate(-300,-20)"><g transform="translate(300,260) scale(.78) translate(-300,-235)">
+<path d="M105,128 Q280,62 455,118" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M-80,268 L60,222 Q225,168 372,174" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,319 L70,326 Q240,332 398,304" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,333 L66,340 Q240,346 402,317 Q470,350 552,312" fill="none" stroke="#f4f7fb" stroke-width="2.5"/>
+<path d="M372,170 Q450,152 548,160" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M384,229 Q455,216 548,223" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M398,306 Q475,336 548,298" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M384,229 L338,250" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M398,302 L352,278" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M374,170 L399,198 L385,228" fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+</g></g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="3"/></g><text x="300" y="22" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Correcta</text><g transform="translate(400,30) scale(.3333)">
+<defs><clipPath id="cd3"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/><g clip-path="url(#cd3)"><g transform="translate(300,20) scale(1.6) translate(-300,-20)"><g transform="translate(300,260) scale(.78) translate(-300,-235)">
+<path d="M105,128 Q280,62 455,118" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M-80,268 L60,222 Q225,168 372,174" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,319 L70,326 Q240,332 398,304" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,333 L66,340 Q240,346 402,317 Q470,350 552,312" fill="none" stroke="#f4f7fb" stroke-width="2.5"/>
+<path d="M372,170 Q450,152 548,160" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M384,229 Q455,216 548,223" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M398,306 Q475,336 548,298" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M384,229 L338,250" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M398,302 L352,278" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M374,170 L399,198 L385,228" fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+</g></g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="3"/></g><text x="500" y="22" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Muy poca</text></svg><figcaption><b>Figura 1. Profundidad.</b> Con demasiada profundidad el corazón queda pequeño en la parte alta de la pantalla. Con muy poca se corta la pared posterior y se pierde lo que hay detrás.</figcaption></figure>
+  <div class="box bad"><div class="t">Error frecuente</div><p>Quien aprendió ecografía abdominal o de urgencias con el marcador de pantalla a la izquierda verá todas las imágenes en espejo si usa esas mismas posiciones de mano. Este manual usa la convención cardiológica en todas las vistas.</p></div>
+</section>
+
+<section id="c3">
+  <h2><span class="n">CAPÍTULO 3</span>El paciente y la mano</h2>
+  <h3>Posición</h3>
+  <ul>
+    <li><strong>Paraesternal y apical:</strong> decúbito lateral izquierdo, con el brazo izquierdo bajo la cabeza. El corazón se acerca a la pared y los espacios intercostales se abren. Pida espiración sostenida si el pulmón se interpone.</li>
+    <li><strong>Subcostal y vena cava:</strong> decúbito supino, rodillas flexionadas para relajar el abdomen. Pida inspiración sostenida: el corazón baja hacia la sonda.</li>
+    <li>En el paciente crítico que no se puede mover, empiece por la subcostal.</li>
+  </ul>
+  <h3>Cómo sostener la sonda</h3>
+  <p>Tómela como un lápiz, cerca de la punta, y apoye el borde de la mano sobre el tórax del paciente. Una mano apoyada no tiembla ni se desliza. En la subcostal cambie a un agarre por encima, con la sonda casi acostada sobre el abdomen.</p>
+  <figure><svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Los cuatro movimientos del transductor" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="236" fill="#0b1f33" rx="10"/><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#e8b860"/></marker></defs><path d="M14,150 Q75,140 136,150" fill="none" stroke="#8fa0b5" stroke-width="4" stroke-linecap="round"/><g transform="translate(75,144) rotate(0)"><path d="M-17.0,0 L-17.0,-22 Q-17.0,-30 -12.0,-36 L-11.0,-84 Q0,-92 11.0,-84 L12.0,-36 Q17.0,-30 17.0,-22 L17.0,0 Q0,6 -17.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/><circle cx="-11.0" cy="-16" r="4" fill="#e8b860"/></g><line x1="26" y1="170" x2="124" y2="170" stroke="#e8b860" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M164,150 Q225,140 286,150" fill="none" stroke="#8fa0b5" stroke-width="4" stroke-linecap="round"/><g transform="translate(225,144) rotate(-24)" opacity=".3"><path d="M-9.0,0 L-9.0,-22 Q-9.0,-30 -4.0,-36 L-3.0,-84 Q0,-92 3.0,-84 L4.0,-36 Q9.0,-30 9.0,-22 L9.0,0 Q0,6 -9.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/></g><g transform="translate(225,144) rotate(24)" opacity=".3"><path d="M-9.0,0 L-9.0,-22 Q-9.0,-30 -4.0,-36 L-3.0,-84 Q0,-92 3.0,-84 L4.0,-36 Q9.0,-30 9.0,-22 L9.0,0 Q0,6 -9.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/></g><g transform="translate(225,144) rotate(0)"><path d="M-9.0,0 L-9.0,-22 Q-9.0,-30 -4.0,-36 L-3.0,-84 Q0,-92 3.0,-84 L4.0,-36 Q9.0,-30 9.0,-22 L9.0,0 Q0,6 -9.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/></g><path d="M192,50 Q225,36 258,50" fill="none" stroke="#e8b860" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M314,150 Q375,140 436,150" fill="none" stroke="#8fa0b5" stroke-width="4" stroke-linecap="round"/><g transform="translate(375,144) rotate(-22)" opacity=".3"><path d="M-17.0,0 L-17.0,-22 Q-17.0,-30 -12.0,-36 L-11.0,-84 Q0,-92 11.0,-84 L12.0,-36 Q17.0,-30 17.0,-22 L17.0,0 Q0,6 -17.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/><circle cx="-11.0" cy="-16" r="4" fill="#e8b860"/></g><g transform="translate(375,144) rotate(22)" opacity=".3"><path d="M-17.0,0 L-17.0,-22 Q-17.0,-30 -12.0,-36 L-11.0,-84 Q0,-92 11.0,-84 L12.0,-36 Q17.0,-30 17.0,-22 L17.0,0 Q0,6 -17.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/><circle cx="-11.0" cy="-16" r="4" fill="#e8b860"/></g><g transform="translate(375,144) rotate(0)"><path d="M-17.0,0 L-17.0,-22 Q-17.0,-30 -12.0,-36 L-11.0,-84 Q0,-92 11.0,-84 L12.0,-36 Q17.0,-30 17.0,-22 L17.0,0 Q0,6 -17.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/><circle cx="-11.0" cy="-16" r="4" fill="#e8b860"/></g><path d="M338,50 Q375,36 412,50" fill="none" stroke="#e8b860" stroke-width="2.5" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M464,150 Q525,140 586,150" fill="none" stroke="#8fa0b5" stroke-width="4" stroke-linecap="round"/><g transform="translate(525,144) rotate(0)"><path d="M-17.0,0 L-17.0,-22 Q-17.0,-30 -12.0,-36 L-11.0,-84 Q0,-92 11.0,-84 L12.0,-36 Q17.0,-30 17.0,-22 L17.0,0 Q0,6 -17.0,0 Z" fill="#c9d3df" stroke="#f4f7fb" stroke-width="1.5"/><circle cx="-11.0" cy="-16" r="4" fill="#e8b860"/></g><path d="M496,84 A30,11 0 1 0 554,84" fill="none" stroke="#e8b860" stroke-width="2.5" marker-end="url(#ah)"/><text x="75" y="204" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Deslizar</text><text x="75" y="222" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">cambia de espacio</text><text x="225" y="204" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Inclinar</text><text x="225" y="222" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">barre el corazón</text><text x="375" y="204" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Bascular</text><text x="375" y="222" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">centra la imagen</text><text x="525" y="204" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Rotar</text><text x="525" y="222" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">cambia de eje</text></svg><figcaption><b>Figura 2. Los cuatro movimientos.</b> El punto ámbar es el marcador. <b>Deslizar</b> mueve la sonda sobre la piel a otro espacio. <b>Inclinar</b> mueve la cola a los lados del plano y barre el corazón de adelante hacia atrás. <b>Bascular</b> mueve la cola dentro del plano y centra la imagen en la pantalla. <b>Rotar</b> gira sobre el eje y cambia de eje largo a eje corto.</figcaption></figure>
+  <div class="box"><div class="t">Clave</div><p>Haga <strong>un solo movimiento a la vez</strong>, pequeño y lento. Si la imagen empeora, devuélvase al punto anterior. La mayoría de las imágenes malas se arreglan deslizando un espacio intercostal o bajando la inclinación unos grados.</p></div>
+  <h3>Dónde va la sonda</h3>
+  <figure><svg viewBox="0 0 600 490" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Posición del transductor y dirección del marcador en cada vista" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="490" fill="#0b1f33" rx="10"/><defs><marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#e8b860"/></marker></defs>
+<path d="M250,30 L250,70 Q190,84 130,104 Q92,120 86,180 L80,300 L120,300 L128,200 L146,470 L454,470 L472,200 L480,300 L520,300 L514,180 Q508,120 470,104 Q410,84 350,70 L350,30" fill="#12304d" stroke="#8fa0b5" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M170,112 Q240,104 292,116 M308,116 Q360,104 430,112" fill="none" stroke="#8fa0b5" stroke-width="3" stroke-linecap="round"/>
+<path d="M290,116 L310,116 L312,284 L300,312 L288,284 Z" fill="none" stroke="#8fa0b5" stroke-width="2.5"/>
+<g fill="none" stroke="#8fa0b5" stroke-width="2" stroke-opacity=".55">
+<path d="M312,150 Q380,146 440,170"/><path d="M312,184 Q384,180 448,208"/><path d="M312,218 Q386,216 452,248"/><path d="M312,252 Q384,254 452,290"/>
+<path d="M288,150 Q220,146 160,170"/><path d="M288,184 Q216,180 152,208"/><path d="M288,218 Q214,216 148,248"/><path d="M288,252 Q216,254 148,290"/>
+<path d="M300,312 Q380,318 452,350 M300,312 Q220,318 148,350"/></g>
+<path d="M334,214 C316,196 290,222 318,250 L372,312 C400,326 420,296 402,268 C388,236 360,224 334,214 Z" fill="#b4534b" fill-opacity=".35" stroke="#e58b82" stroke-width="1.5" stroke-dasharray="4 4"/>
+<line x1="332" y1="226" x2="296" y2="196" stroke="#e8b860" stroke-width="3" marker-end="url(#at)"/><line x1="340" y1="226" x2="376" y2="196" stroke="#e8b860" stroke-width="3" marker-end="url(#at)"/><circle cx="292" cy="180" r="13" fill="#e8b860"/><text x="292" y="185" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1f33">1</text><circle cx="382" cy="180" r="13" fill="#e8b860"/><text x="382" y="185" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1f33">2</text><circle cx="336" cy="232" r="7" fill="#f4f7fb"/><circle cx="408" cy="316" r="7" fill="#f4f7fb"/><line x1="416" y1="318" x2="462" y2="324" stroke="#e8b860" stroke-width="3" marker-end="url(#at)"/><circle cx="480" cy="328" r="13" fill="#e8b860"/><text x="480" y="333" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1f33">3</text><circle cx="300" cy="338" r="7" fill="#f4f7fb"/><line x1="309" y1="340" x2="352" y2="344" stroke="#e8b860" stroke-width="3" marker-end="url(#at)"/><circle cx="368" cy="348" r="13" fill="#e8b860"/><text x="368" y="353" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1f33">4</text><circle cx="282" cy="338" r="7" fill="#f4f7fb"/><line x1="282" y1="329" x2="282" y2="292" stroke="#e8b860" stroke-width="3" marker-end="url(#at)"/><circle cx="256" cy="300" r="13" fill="#e8b860"/><text x="256" y="305" font-size="14" font-weight="700" text-anchor="middle" fill="#0b1f33">5</text><text x="120" y="60" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">derecha del</text><text x="120" y="76" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">paciente</text><text x="480" y="60" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">izquierda del</text><text x="480" y="76" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">paciente</text></svg><figcaption><b>Figura 3. Posición de la sonda y dirección del marcador.</b> Las flechas muestran hacia dónde apunta el marcador. Los números corresponden a la tabla. La zona punteada es la proyección aproximada del corazón.</figcaption></figure>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Vista</th><th>Dónde</th><th>Marcador hacia</th></tr>
+    <tr><td class="num">1</td><td>Paraesternal eje largo</td><td>3.º o 4.º espacio intercostal izquierdo, pegado al esternón</td><td>Hombro derecho (las 10)</td></tr>
+    <tr><td class="num">2</td><td>Paraesternal eje corto</td><td>El mismo punto, rotando 90° en sentido horario</td><td>Hombro izquierdo (las 2)</td></tr>
+    <tr><td class="num">3</td><td>Apical de cuatro cámaras</td><td>Sobre el choque de la punta, 5.º espacio, línea axilar anterior</td><td>Izquierda del paciente (las 3)</td></tr>
+    <tr><td class="num">4</td><td>Subcostal de cuatro cámaras</td><td>Bajo el apéndice xifoides, sonda casi plana</td><td>Izquierda del paciente (las 3)</td></tr>
+    <tr><td class="num">5</td><td>Vena cava inferior</td><td>El mismo punto, rotando 90° en sentido antihorario</td><td>Cabeza (las 12)</td></tr>
+  </table></div>
+</section>
+
+<section id="c4">
+  <h2><span class="n">CAPÍTULO 4</span>Las cinco vistas</h2>
+  <p>En todos los esquemas el vértice del sector es la sonda y el punto ámbar es el marcador de pantalla. Lo más cercano a la sonda queda arriba.</p>
+
+  <div class="view" id="v1">
+    <h3>Vista 1. Paraesternal eje largo</h3>
+    <p><span class="tag">3.º–4.º espacio izquierdo</span><span class="tag">marcador al hombro derecho</span><span class="tag">16 cm</span></p>
+    <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema del eje largo paraesternal" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="cplax"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#cplax)"><g transform="translate(300,260) scale(.78) translate(-300,-235)">
+<path d="M105,128 Q280,62 455,118" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M-80,268 L60,222 Q225,168 372,174" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,319 L70,326 Q240,332 398,304" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,333 L66,340 Q240,346 402,317 Q470,350 552,312" fill="none" stroke="#f4f7fb" stroke-width="2.5"/>
+<path d="M372,170 Q450,152 548,160" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M384,229 Q455,216 548,223" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M398,306 Q475,336 548,298" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M384,229 L338,250" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M398,302 L352,278" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M374,170 L399,198 L385,228" fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+</g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="288" y="178" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="234" y="281" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="426" y="233" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ao</text><text x="431" y="291" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text><text x="222" y="225" font-size="10" font-weight="600" fill="#0b1f33" text-anchor="middle" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">SIV</text><text x="222" y="339" font-size="10" font-weight="600" fill="#0b1f33" text-anchor="middle" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PP</text><text x="308" y="289" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VM</text><text x="394" y="177" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VA</text><line x1="389" y1="183" x2="373" y2="222" stroke="#e8b860" stroke-width="1.5"/><circle cx="373" cy="222" r="2.5" fill="#e8b860"/><text x="426" y="390" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AoD</text>
+</svg><figcaption><b>Figura 4. Paraesternal eje largo.</b> VD: ventrículo derecho (tracto de salida). SIV: septum. VI: ventrículo izquierdo. PP: pared posterior. VM: válvula mitral. VA: válvula aórtica. Ao: raíz aórtica. AI: aurícula izquierda. AoD: aorta descendente. La línea blanca posterior es el pericardio.</figcaption></figure>
+    <h4>Cómo obtenerla</h4>
+    <ol><li>Paciente en decúbito lateral izquierdo.</li><li>Sonda perpendicular a la piel junto al esternón, en el 3.º o 4.º espacio.</li><li>Marcador hacia el hombro derecho.</li><li>Si no aparece el corazón, deslice un espacio arriba o abajo.</li></ol>
+    <h4>Es buena si</h4>
+    <ul><li>El septum y la pared posterior corren casi horizontales y paralelos.</li><li>Se ven a la vez la válvula mitral y la aórtica.</li><li>El ápex <strong>no</strong> aparece: el ventrículo sale por el borde izquierdo.</li><li>Se identifica la aorta descendente detrás de la aurícula izquierda.</li></ul>
+    <h4>Si no sale</h4>
+    <ul><li>Ventrículo inclinado hacia arriba: está muy bajo, suba un espacio.</li><li>Se ve el ápex: está muy lateral, acérquese al esternón.</li><li>Pulmón interpuesto: más decúbito lateral y espiración.</li></ul>
+    <h4>Qué responde</h4>
+    <p>Función del ventrículo izquierdo, tamaño de las cavidades izquierdas, derrame pericárdico frente a pleural y separación septal del punto E. La proporción normal es de tercios: tracto de salida del ventrículo derecho, raíz aórtica y aurícula izquierda miden parecido.</p>
+  </div>
+
+  <div class="view" id="v2">
+    <h3>Vista 2. Paraesternal eje corto</h3>
+    <p><span class="tag">mismo punto</span><span class="tag">rotar 90° horario</span><span class="tag">marcador al hombro izquierdo</span></p>
+    <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema del eje corto paraesternal a nivel de músculos papilares" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="cpsax"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#cpsax)">
+<path d="M345,128 Q205,92 172,205 Q158,285 228,322" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<circle cx="325" cy="240" r="95" fill="none" stroke="#8fa0b5" stroke-width="30"/>
+<ellipse cx="368" cy="282" rx="17" ry="14" fill="#8fa0b5"/>
+<ellipse cx="282" cy="286" rx="17" ry="14" fill="#8fa0b5"/>
+</g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="325" y="232" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="205" y="215" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="250" y="190" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">septum</text><line x1="256" y1="194" x2="268" y2="206" stroke="#e8b860" stroke-width="1.5"/><circle cx="268" cy="206" r="2.5" fill="#e8b860"/><text x="325" y="149" font-size="10" font-weight="600" fill="#0b1f33" text-anchor="middle" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">anterior</text><text x="325" y="339" font-size="10" font-weight="600" fill="#0b1f33" text-anchor="middle" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">inferior</text><text x="462" y="244" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">lateral</text><text x="325" y="300" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">papilares</text>
+</svg><figcaption><b>Figura 5. Paraesternal eje corto a nivel de los músculos papilares.</b> El ventrículo izquierdo es un anillo y el derecho lo abraza por delante y por la izquierda de la pantalla.</figcaption></figure>
+    <h4>Cómo obtenerla</h4>
+    <ol><li>Desde un eje largo bien centrado, rote la sonda 90° en sentido horario sin deslizarla.</li><li>Incline la cola hacia el hombro derecho, de modo que el haz apunte al ápex, hasta ver los dos músculos papilares.</li></ol>
+    <h4>Es buena si</h4>
+    <ul><li>El ventrículo izquierdo es <strong>circular</strong>. Si se ve ovalado, el corte es oblicuo: corrija la rotación.</li><li>Se ven dos papilares, sin valvas mitrales (corte muy alto) y sin que la cavidad desaparezca (muy bajo).</li></ul>
+    <h4>Qué responde</h4>
+    <p>Es la mejor vista para juzgar la contractilidad global: todas las paredes deben engrosarse y acercarse al centro al mismo tiempo. También muestra la forma del septum, que se aplana cuando el ventrículo derecho está sobrecargado.</p>
+  </div>
+
+  <div class="view" id="v3">
+    <h3>Vista 3. Apical de cuatro cámaras</h3>
+    <p><span class="tag">choque de la punta</span><span class="tag">marcador a la izquierda del paciente</span><span class="tag">16–18 cm</span></p>
+    <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de la vista apical de cuatro cámaras" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="ca4c"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#ca4c)"><g transform="translate(300,240) scale(.8) translate(-300,-230)">
+<path d="M345,66 C400,70 426,170 414,272 C440,330 400,398 300,392 C220,398 185,320 222,262 C218,170 250,108 296,104 C300,80 320,64 345,66 Z" fill="#06121f"/>
+<path d="M414,272 C426,170 400,70 345,66 C305,64 300,100 300,140 L300,268" fill="none" stroke="#8fa0b5" stroke-width="20" stroke-linejoin="round"/>
+<path d="M222,262 C218,170 250,108 296,104" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M300,392 C220,398 185,320 222,262" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M414,272 C440,330 400,398 300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M300,268 L300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<g fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"><path d="M310,272 L338,246" /><path d="M404,272 L378,248" /><path d="M290,260 L272,238" /><path d="M226,260 L244,238" /></g>
+<path d="M291,142 L250,128" stroke="#8fa0b5" stroke-width="5"/>
+</g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="346" y="204" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="270" y="216" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="345" y="326" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text><text x="266" y="326" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AD</text><text x="430" y="266" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VM</text><line x1="417" y1="262" x2="377" y2="264" stroke="#e8b860" stroke-width="1.5"/><circle cx="377" cy="264" r="2.5" fill="#e8b860"/><text x="188" y="259" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VT</text><line x1="201" y1="256" x2="249" y2="258" stroke="#e8b860" stroke-width="1.5"/><circle cx="249" cy="258" r="2.5" fill="#e8b860"/><text x="380" y="98" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">ápex</text><line x1="362" y1="98" x2="336" y2="104" stroke="#e8b860" stroke-width="1.5"/><circle cx="336" cy="104" r="2.5" fill="#e8b860"/>
+</svg><figcaption><b>Figura 6. Apical de cuatro cámaras.</b> El ápex queda arriba, los ventrículos arriba y las aurículas abajo. El ventrículo izquierdo queda a la derecha de la pantalla. VT: válvula tricúspide, que se inserta un poco más hacia el ápex que la mitral. La banda que cruza el ápex del ventrículo derecho es la banda moderadora.</figcaption></figure>
+    <h4>Cómo obtenerla</h4>
+    <ol><li>Palpe el choque de la punta y ponga allí la sonda. Si no se palpa, empiece en el 5.º espacio, línea axilar anterior.</li><li>Marcador hacia la izquierda del paciente, hacia la camilla.</li><li>Baje la cola de la sonda para que el haz apunte al hombro derecho.</li></ol>
+    <h4>Es buena si</h4>
+    <ul><li>El septum cae vertical por el centro de la pantalla.</li><li>El ápex queda en el vértice y se mueve poco.</li><li>El ventrículo izquierdo es alargado, como una bala, y se ven las dos válvulas auriculoventriculares.</li></ul>
+    <h4>Si no sale</h4>
+    <ul><li>Ventrículo corto y redondo, con un ápex que contrae mucho: está acortado. Baje un espacio y muévase más lateral.</li><li>Septum inclinado: deslice hacia el lado al que apunta el ápex.</li><li>Aparece la aorta en el centro (cinco cámaras): incline el haz un poco hacia atrás.</li></ul>
+    <h4>Qué responde</h4>
+    <p>Comparación directa del tamaño de los dos ventrículos, función de ambos y derrame. Es la vista más difícil para el principiante y la que más engaña: un corte acortado sobrestima la fracción de eyección y un corte angulado agranda falsamente el ventrículo derecho. Confirme lo que vea en la paraesternal o la subcostal.</p>
+  </div>
+
+  <div class="view" id="v4">
+    <h3>Vista 4. Subcostal de cuatro cámaras</h3>
+    <p><span class="tag">bajo el xifoides</span><span class="tag">sonda casi plana</span><span class="tag">marcador a la izquierda</span><span class="tag">18–22 cm</span></p>
+    <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de la vista subcostal de cuatro cámaras" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="csub"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#csub)"><path d="M0,0 L600,0 L600,340 L530,310 Q480,215 385,196 Q290,180 225,232 Q170,280 110,335 L0,345 Z" fill="#2a3b50"/><g transform="translate(322,278) rotate(66) scale(0.74) translate(-300,-232)">
+<path d="M345,66 C400,70 426,170 414,272 C440,330 400,398 300,392 C220,398 185,320 222,262 C218,170 250,108 296,104 C300,80 320,64 345,66 Z" fill="#06121f"/>
+<path d="M414,272 C426,170 400,70 345,66 C305,64 300,100 300,140 L300,268" fill="none" stroke="#8fa0b5" stroke-width="20" stroke-linejoin="round"/>
+<path d="M222,262 C218,170 250,108 296,104" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M300,392 C220,398 185,320 222,262" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M414,272 C440,330 400,398 300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M300,268 L300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<g fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"><path d="M310,272 L338,246" /><path d="M404,272 L378,248" /><path d="M290,260 L272,238" /><path d="M226,260 L244,238" /></g>
+<path d="M291,142 L250,128" stroke="#8fa0b5" stroke-width="5"/>
+</g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="290" y="140" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Hígado</text><text x="342" y="238" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="372" y="304" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="242" y="277" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AD</text><text x="268" y="344" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text>
+</svg><figcaption><b>Figura 7. Subcostal de cuatro cámaras.</b> El hígado sirve de ventana. Las cavidades derechas quedan arriba, pegadas al hígado, y el ápex apunta a la derecha de la pantalla.</figcaption></figure>
+    <h4>Cómo obtenerla</h4>
+    <ol><li>Paciente supino, rodillas flexionadas.</li><li>Sonda bajo el xifoides, un poco hacia la derecha del paciente para usar el hígado.</li><li>Agarre por encima, sonda casi acostada, haz dirigido al hombro izquierdo.</li><li>Pida inspiración profunda y sostenida.</li></ol>
+    <h4>Si no sale</h4>
+    <ul><li>Solo se ve hígado: aplane más la sonda y aumente la profundidad.</li><li>Gas gástrico: deslice hacia la derecha del paciente.</li><li>Abdomen tenso o doloroso: flexione más las rodillas y presione con suavidad progresiva.</li></ul>
+    <h4>Qué responde</h4>
+    <p>Es la mejor vista para el derrame pericárdico y la única disponible en muchos pacientes ventilados o con enfisema. En el paro cardíaco es la primera vista porque no estorba las compresiones.</p>
+  </div>
+
+  <div class="view" id="v5">
+    <h3>Vista 5. Vena cava inferior</h3>
+    <p><span class="tag">desde la subcostal</span><span class="tag">rotar 90° antihorario</span><span class="tag">marcador a la cabeza</span></p>
+    <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vena cava inferior en eje largo subcostal con el sitio de medición" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="civc"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#civc)">
+<rect x="0" y="0" width="600" height="440" fill="#2a3b50"/>
+<path d="M380,20 Q470,120 446,206" fill="none" stroke="#f4f7fb" stroke-width="3"/>
+<path d="M436,300 Q470,370 540,420" fill="none" stroke="#f4f7fb" stroke-width="3"/>
+<path d="M236,112 L268,100 L396,222 L350,230 Z" fill="#06121f" stroke="#dfe7f1" stroke-width="1.5"/>
+<path d="M30,238 L396,226 Q436,222 450,200 Q520,150 590,220 L590,330 Q480,360 436,300 Q424,290 400,290 L30,290 Z" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+</g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<line x1="318" y1="229" x2="318" y2="290" stroke="#e8b860" stroke-width="2.5"/><line x1="308" y1="229" x2="328" y2="229" stroke="#e8b860" stroke-width="2.5"/><line x1="308" y1="290" x2="328" y2="290" stroke="#e8b860" stroke-width="2.5"/><path d="M318,312 L318,322 L398,322 L398,312" fill="none" stroke="#e8b860" stroke-width="1.5"/><text x="358" y="342" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">1–2 cm</text><text x="180" y="180" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Hígado</text><text x="170" y="266" font-size="16" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VCI</text><text x="500" y="262" font-size="16" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AD</text><text x="196" y="108" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">vena hepática</text><text x="292" y="216" font-size="12" font-weight="600" fill="#e8b860" text-anchor="end" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">medir aquí</text>
+</svg><figcaption><b>Figura 8. Vena cava inferior en eje largo.</b> La cava atraviesa el hígado y entra en la aurícula derecha (AD). Se mide 1 a 2 cm antes de la unión con la aurícula, justo antes de la vena hepática, de pared a pared y perpendicular al vaso.</figcaption></figure>
+    <h4>Cómo obtenerla</h4>
+    <ol><li>En la subcostal de cuatro cámaras, centre la aurícula derecha en la pantalla.</li><li>Rote 90° en sentido antihorario sin perder la aurícula, hasta que el marcador apunte a la cabeza.</li><li>Levante un poco la cola de la sonda. Debe ver la cava entrando en la aurícula.</li></ol>
+    <h4>Cómo medirla</h4>
+    <ol><li>Mida el diámetro máximo al final de la espiración tranquila.</li><li>Pida una inhalación rápida por la nariz, como oliendo, y observe cuánto colapsa.</li><li>Si el equipo tiene modo M, pase el cursor por el sitio de medición para ver ambos diámetros en una sola imagen.</li></ol>
+    <div class="box bad"><div class="t">No la confunda con la aorta</div><p>La aorta queda a la izquierda del paciente, tiene pared gruesa y brillante, pulsa, no cambia con la respiración y no entra en la aurícula derecha. Si no ve la desembocadura en la aurícula o una vena hepática, no ha demostrado que sea la cava.</p></div>
+  </div>
+</section>
+
+<section id="c5">
+  <h2><span class="n">CAPÍTULO 5</span>Las cinco preguntas</h2>
+
+  <h3>1. ¿El ventrículo izquierdo contrae bien?</h3>
+  <p>Se responde a ojo, mirando tres cosas en al menos dos vistas: cuánto se <strong>engruesan</strong> las paredes, cuánto se <strong>acerca</strong> el endocardio al centro y cuánto se abre la valva anterior de la mitral hacia el septum.</p>
+  <figure><svg viewBox="0 0 600 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Estimación visual de la función sistólica del ventrículo izquierdo" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="236" fill="#0b1f33" rx="10"/>
+<g transform="translate(0,0)">
+<circle cx="75" cy="118" r="57" fill="none" stroke="#8fa0b5" stroke-opacity=".35" stroke-width="12"/>
+<circle cx="75" cy="118" r="44" fill="none" stroke="#dfe7f1" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="75" cy="118" r="9" fill="#e8b860" fill-opacity=".85"/>
+<text x="75" y="26" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Hiperdinámico</text><text x="75" y="216" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">FEVI &gt; 70 %</text></g>
+<g transform="translate(150,0)">
+<circle cx="75" cy="118" r="59" fill="none" stroke="#8fa0b5" stroke-opacity=".35" stroke-width="12"/>
+<circle cx="75" cy="118" r="46" fill="none" stroke="#dfe7f1" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="75" cy="118" r="30" fill="#e8b860" fill-opacity=".85"/>
+<text x="75" y="26" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Normal</text><text x="75" y="216" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">FEVI 50–70 %</text></g>
+<g transform="translate(300,0)">
+<circle cx="75" cy="118" r="63" fill="none" stroke="#8fa0b5" stroke-opacity=".35" stroke-width="12"/>
+<circle cx="75" cy="118" r="50" fill="none" stroke="#dfe7f1" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="75" cy="118" r="41" fill="#e8b860" fill-opacity=".85"/>
+<text x="75" y="26" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Reducido</text><text x="75" y="216" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">FEVI 30–49 %</text></g>
+<g transform="translate(450,0)">
+<circle cx="75" cy="118" r="69" fill="none" stroke="#8fa0b5" stroke-opacity=".35" stroke-width="12"/>
+<circle cx="75" cy="118" r="56" fill="none" stroke="#dfe7f1" stroke-width="2" stroke-dasharray="5 5"/>
+<circle cx="75" cy="118" r="51" fill="#e8b860" fill-opacity=".85"/>
+<text x="75" y="26" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Muy reducido</text><text x="75" y="216" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">FEVI &lt; 30 %</text></g>
+</svg><figcaption><b>Figura 9. Estimación visual en eje corto.</b> La línea punteada es la cavidad en diástole y el círculo ámbar la cavidad en sístole. Cuanto menos se reduce la cavidad, peor la función. En el ventrículo muy deprimido la cavidad además está dilatada.</figcaption></figure>
+  <ul>
+    <li><strong>Hiperdinámico:</strong> las paredes casi se tocan en sístole. Piense en hipovolemia o vasodilatación.</li>
+    <li><strong>Normal:</strong> la cavidad se reduce a cerca de la mitad del área.</li>
+    <li><strong>Reducido</strong> o <strong>muy reducido:</strong> poco engrosamiento, poca excursión. Informe la categoría, no un número exacto.</li>
+  </ul>
+  <p>Trampas: taquicardia y fibrilación auricular (promedie varios latidos), inotrópicos en infusión, y el corte apical acortado.</p>
+
+  <h3>2. ¿El ventrículo derecho está dilatado?</h3>
+  <p>Compare los dos ventrículos en la apical de cuatro cámaras. El derecho normal mide hasta dos tercios del izquierdo y no llega al ápex.</p>
+  <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ventrículo derecho dilatado en apical cuatro cámaras" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="crvd"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#crvd)"><g transform="translate(300,240) scale(.8) translate(-300,-230)">
+<path d="M352,92 C392,98 414,180 404,272 C432,330 395,398 300,392 C205,404 120,330 172,264 C150,150 215,72 300,74 Z" fill="#06121f"/>
+<path d="M404,272 C414,180 392,98 352,92 C320,90 310,112 310,150 Q318,215 300,268" fill="none" stroke="#8fa0b5" stroke-width="20" stroke-linejoin="round"/>
+<path d="M172,262 C150,150 215,72 300,74" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M300,392 C205,404 120,330 172,264" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M404,272 C432,330 395,398 300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M300,268 L300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<g fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"><path d="M312,272 L338,248" /><path d="M396,272 L372,250" /><path d="M288,262 L262,236" /><path d="M176,264 L204,238" /></g>
+
+</g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="348" y="208" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="248" y="200" font-size="19" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="342" y="326" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text><text x="240" y="326" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AD</text><text x="60" y="66" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD ≥ VI y el VD</text><text x="60" y="84" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">forma el ápex</text><line x1="168" y1="74" x2="294" y2="123" stroke="#e8b860" stroke-width="1.5"/><circle cx="294" cy="123" r="2.5" fill="#e8b860"/>
+</svg><figcaption><b>Figura 10. Ventrículo derecho dilatado.</b> Iguala o supera al izquierdo y forma el ápex. Compare con la figura 6.</figcaption></figure>
+  <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Septum aplanado con ventrículo izquierdo en forma de D" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="cdsh"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#cdsh)">
+<path d="M350,112 Q170,70 120,215 Q100,320 215,368" fill="none" stroke="#8fa0b5" stroke-width="10" stroke-linecap="round"/>
+<g transform="rotate(-18 340 245)"><path d="M292,165 L292,325 A92,92 0 1 0 292,165 Z" fill="none" stroke="#8fa0b5" stroke-width="28" stroke-linejoin="round"/></g>
+</g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="372" y="250" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="200" y="225" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="150" y="400" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">septum aplanado: VI en forma de D</text><line x1="240" y1="386" x2="282" y2="300" stroke="#e8b860" stroke-width="1.5"/><circle cx="282" cy="300" r="2.5" fill="#e8b860"/>
+</svg><figcaption><b>Figura 11. Septum aplanado.</b> En eje corto el ventrículo izquierdo pierde su forma circular y toma forma de D cuando el derecho está sobrecargado de presión o de volumen.</figcaption></figure>
+  <ul>
+    <li><strong>Dilatación aguda</strong> (tromboembolia pulmonar, infarto del ventrículo derecho): pared libre delgada. En la tromboembolia puede verse la pared libre quieta con el ápex conservado (signo de McConnell).</li>
+    <li><strong>Sobrecarga crónica</strong> (hipertensión pulmonar, enfermedad pulmonar): pared libre gruesa, mayor de 5 mm en la subcostal, y aurícula derecha grande.</li>
+    <li>Confirme siempre en una segunda vista. Un corte apical angulado fabrica ventrículos derechos grandes.</li>
+  </ul>
+
+  <h3>3. ¿Hay derrame pericárdico?</h3>
+  <p>El derrame es un espacio negro entre el corazón y la línea blanca del pericardio. Primero se acumula atrás, en la zona declive, y cuando crece rodea todo el corazón.</p>
+  <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Derrame pericárdico frente a derrame pleural en eje largo paraesternal" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="cperic"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#cperic)"><g transform="translate(300,260) scale(.78) translate(-300,-235)">
+<path d="M105,128 Q280,62 455,118" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M-80,268 L60,222 Q225,168 372,174" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+<path d="M-120,319 L70,326 Q240,332 398,304" fill="none" stroke="#8fa0b5" stroke-width="24" stroke-linejoin="round"/>
+
+<path d="M372,170 Q450,152 548,160" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M384,229 Q455,216 548,223" fill="none" stroke="#dfe7f1" stroke-width="5"/>
+<path d="M398,306 Q475,336 548,298" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M384,229 L338,250" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M398,302 L352,278" fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"/>
+<path d="M374,170 L399,198 L385,228" fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/>
+<path d="M-120,331 L70,338 Q240,344 400,316 Q440,324 480,322 L472,335 Q430,338 400,348 Q240,392 70,384 L-120,378 Z" fill="#38bdf8" fill-opacity=".55"/>
+<path d="M60,418 Q300,384 462,376 Q520,372 600,340 L600,480 L40,480 Z" fill="#c084fc" fill-opacity=".45"/>
+<path d="M-120,380 L70,386 Q240,394 400,350 Q432,340 474,337" fill="none" stroke="#f4f7fb" stroke-width="2.5"/>
+<circle cx="462" cy="354" r="15" fill="#06121f" stroke="#dfe7f1" stroke-width="3"/></g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="234" y="281" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="431" y="291" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text><text x="426" y="233" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ao</text><text x="288" y="178" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text><text x="120" y="388" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Derrame pericárdico</text><line x1="196" y1="376" x2="245" y2="362" stroke="#38bdf8" stroke-width="1.5"/><circle cx="245" cy="362" r="2.5" fill="#38bdf8"/><text x="300" y="412" font-size="13" font-weight="600" fill="#c084fc" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Derrame pleural</text><text x="508" y="400" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AoD</text><line x1="500" y1="388" x2="436" y2="359" stroke="#e8b860" stroke-width="1.5"/><circle cx="436" cy="359" r="2.5" fill="#e8b860"/>
+</svg><figcaption><b>Figura 12. Pericárdico o pleural.</b> El derrame pericárdico (azul) pasa <b>por delante</b> de la aorta descendente y se adelgaza hacia la aurícula izquierda. El derrame pleural izquierdo (violeta) queda <b>por detrás</b> de la aorta. Los colores son didácticos: ambos se ven negros.</figcaption></figure>
+  <div class="tw"><table>
+    <tr><th>Tamaño</th><th>Separación en diástole</th><th>Distribución</th></tr>
+    <tr><td>Pequeño</td><td class="num">&lt; 10 mm</td><td>Solo posterior</td></tr>
+    <tr><td>Moderado</td><td class="num">10–20 mm</td><td>Circunferencial</td></tr>
+    <tr><td>Grande</td><td class="num">&gt; 20 mm</td><td>Circunferencial, el corazón puede bambolearse</td></tr>
+  </table></div>
+  <p>La grasa epicárdica confunde: es anterior, tiene algo de ecos en su interior y se mueve con el corazón. Un espacio negro solo anterior, sin componente posterior, casi nunca es derrame.</p>
+  <figure><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Taponamiento: derrame con colapso de cavidades derechas" font-family="Inter, system-ui, sans-serif">
+<defs><clipPath id="ctamp"><path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z"/></clipPath></defs>
+<rect width="600" height="440" fill="#0b1f33" rx="10"/>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="#06121f"/>
+<g clip-path="url(#ctamp)"><path d="M0,0 L600,0 L600,340 L530,310 Q480,215 385,196 Q290,180 225,232 Q170,280 110,335 L0,345 Z" fill="#2a3b50"/><g transform="translate(322,278) rotate(66) scale(0.74) translate(-300,-232)"><path d="M335,36 C452,40 472,250 452,350 C430,428 170,428 150,350 C130,250 218,44 335,36 Z" fill="#38bdf8" fill-opacity=".5" stroke="#f4f7fb" stroke-width="2.5"/>
+<path d="M345,66 C400,70 426,170 414,272 C440,330 400,398 300,392 C262,392 268,350 244,322 C224,300 214,282 222,262 C262,236 232,190 262,160 C276,128 286,108 296,104 C300,80 320,64 345,66 Z" fill="#06121f"/>
+<path d="M414,272 C426,170 400,70 345,66 C305,64 300,100 300,140 L300,268" fill="none" stroke="#8fa0b5" stroke-width="20" stroke-linejoin="round"/>
+<path d="M222,262 C262,236 232,190 262,160 C276,128 286,108 296,104" fill="none" stroke="#8fa0b5" stroke-width="9" stroke-linecap="round"/>
+<path d="M300,392 C262,392 268,350 244,322 C224,300 214,282 222,262" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M414,272 C440,330 400,398 300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<path d="M300,268 L300,392" fill="none" stroke="#dfe7f1" stroke-width="4"/>
+<g fill="none" stroke="#dfe7f1" stroke-width="4" stroke-linecap="round"><path d="M310,272 L338,246" /><path d="M404,272 L378,248" /><path d="M290,260 L272,238" /><path d="M226,260 L244,238" /></g>
+<path d="M291,142 L250,128" stroke="#8fa0b5" stroke-width="5"/>
+</g></g>
+<path d="M300,20 L43,326 A400,400 0 0 0 557,326 Z" fill="none" stroke="#2b425c" stroke-width="1.5"/>
+<circle cx="330" cy="26" r="6" fill="#e8b860"/>
+<text x="300" y="110" font-size="14" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Hígado</text><text x="372" y="304" font-size="17" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VI</text><text x="268" y="344" font-size="15" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">AI</text><text x="40" y="392" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Derrame</text><text x="40" y="409" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">circunferencial</text><line x1="118" y1="380" x2="198" y2="333" stroke="#38bdf8" stroke-width="1.5"/><circle cx="198" cy="333" r="2.5" fill="#38bdf8"/><text x="440" y="70" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Colapso diastólico</text><text x="440" y="87" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">del VD</text><line x1="452" y1="96" x2="335" y2="230" stroke="#e8b860" stroke-width="1.5"/><circle cx="335" cy="230" r="2.5" fill="#e8b860"/><text x="30" y="236" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Colapso</text><text x="30" y="253" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">de la AD</text><line x1="94" y1="244" x2="246" y2="271" stroke="#e8b860" stroke-width="1.5"/><circle cx="246" cy="271" r="2.5" fill="#e8b860"/>
+</svg><figcaption><b>Figura 13. Signos de taponamiento en la subcostal.</b> Derrame circunferencial con la pared de la aurícula derecha hundida en sístole y la pared libre del ventrículo derecho hundida en diástole. Falta en el esquema el tercer signo: vena cava dilatada y sin colapso.</figcaption></figure>
+  <div class="box"><div class="t">Taponamiento</div><p>Es un diagnóstico <strong>clínico</strong> que el ultrasonido apoya. El tamaño importa menos que la velocidad de acumulación: un derrame moderado de instalación rápida puede taponar. Una vena cava que colapsa normalmente hace muy improbable el taponamiento. Derrame con hipotensión, taquicardia o disnea se informa de inmediato al cardiólogo.</p></div>
+
+  <h3>4. ¿Cómo está la volemia?</h3>
+  <figure><svg viewBox="0 0 600 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tres patrones de vena cava inferior" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="240" fill="#0b1f33" rx="10"/>
+<g transform="translate(0,0)">
+<rect x="6" y="40" width="188" height="160" rx="8" fill="#06121f"/>
+<rect x="6" y="107.0" width="188" height="26" fill="#2a3b50" stroke="#dfe7f1" stroke-width="2.5"/>
+<rect x="6" y="117.0" width="188" height="6" fill="none" stroke="#e8b860" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="100" y="28" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Pequeña, colapsa</text><text x="100" y="222" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PAD baja (≈ 3 mmHg)</text></g>
+<g transform="translate(200,0)">
+<rect x="6" y="40" width="188" height="160" rx="8" fill="#06121f"/>
+<rect x="6" y="98.0" width="188" height="44" fill="#2a3b50" stroke="#dfe7f1" stroke-width="2.5"/>
+<rect x="6" y="105.0" width="188" height="30" fill="none" stroke="#e8b860" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="100" y="28" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Intermedia</text><text x="100" y="222" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PAD ≈ 8 mmHg</text></g>
+<g transform="translate(400,0)">
+<rect x="6" y="40" width="188" height="160" rx="8" fill="#06121f"/>
+<rect x="6" y="82.0" width="188" height="76" fill="#2a3b50" stroke="#dfe7f1" stroke-width="2.5"/>
+<rect x="6" y="87.0" width="188" height="66" fill="none" stroke="#e8b860" stroke-width="2" stroke-dasharray="6 5"/>
+<text x="100" y="28" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Dilatada, fija</text><text x="100" y="222" font-size="12" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">PAD alta (≈ 15 mmHg)</text></g>
+</svg><figcaption><b>Figura 14. Tres patrones de vena cava.</b> Línea continua: diámetro en espiración. Línea punteada: diámetro al inhalar. PAD: presión de aurícula derecha estimada en el paciente que respira espontáneamente.</figcaption></figure>
+  <div class="tw"><table>
+    <tr><th>Diámetro</th><th>Colapso al inhalar</th><th>Presión de aurícula derecha</th></tr>
+    <tr><td class="num">≤ 21 mm</td><td class="num">&gt; 50 %</td><td class="num">3 mmHg (0–5)</td></tr>
+    <tr><td class="num">≤ 21 mm</td><td class="num">&lt; 50 %</td><td class="num" rowspan="2">8 mmHg (5–10)</td></tr>
+    <tr><td class="num">&gt; 21 mm</td><td class="num">&gt; 50 %</td></tr>
+    <tr><td class="num">&gt; 21 mm</td><td class="num">&lt; 50 %</td><td class="num">15 mmHg (10–20)</td></tr>
+  </table></div>
+  <p>La cava informa la presión de llenado derecha, no cuánta agua tiene el paciente ni si responderá a líquidos. Interprétela junto con el ventrículo izquierdo: cava pequeña con ventrículo hiperdinámico de paredes que se tocan sugiere hipovolemia; cava dilatada y fija con ventrículo deprimido sugiere congestión.</p>
+  <p>No aplique la tabla en ventilación con presión positiva, donde la cava suele estar dilatada sin que la presión sea alta. Tampoco es confiable con insuficiencia tricuspídea grave, hipertensión abdominal o en deportistas jóvenes.</p>
+
+  <h3>5. ¿Hay algo grueso que exija eco formal?</h3>
+  <ul>
+    <li>Paredes del ventrículo izquierdo muy gruesas (15 mm o más) o cavidad muy dilatada.</li>
+    <li>Aurícula izquierda claramente mayor que la raíz aórtica.</li>
+    <li>Válvula aórtica blanca, gruesa y casi inmóvil.</li>
+    <li>Valva mitral que se voltea hacia la aurícula, o una masa que se mueve pegada a una válvula.</li>
+    <li>Cualquier masa dentro de una cavidad.</li>
+  </ul>
+  <p>Ninguno se gradúa ni se diagnostica con FoCUS. Se describe lo visto y se pide el estudio completo.</p>
+</section>
+
+<section id="c6">
+  <h2><span class="n">CAPÍTULO 6</span>Pocas medidas, bien hechas</h2>
+  <p>El FoCUS es cualitativo. Las guías de FoCUS no fijan puntos de corte. Estas cinco medidas se toman rápido, cambian poco entre operadores y sirven para respaldar la impresión visual. Los valores vienen de las guías de ecocardiografía completa.</p>
+  <div class="tw"><table>
+    <tr><th>Medida</th><th>Vista</th><th>Cómo</th><th>Lectura</th></tr>
+    <tr><td><strong>Vena cava inferior</strong></td><td>Subcostal, eje largo</td><td>1–2 cm antes de la aurícula, fin de espiración; luego inhalación rápida</td><td class="num">≤ 21 mm y colapso &gt; 50 %: normal</td></tr>
+    <tr><td><strong>Relación VD/VI</strong></td><td>Apical 4 cámaras</td><td>Diámetro basal de cada ventrículo en fin de diástole</td><td class="num">≥ 1: VD dilatado</td></tr>
+    <tr><td><strong>EPSS</strong></td><td>Paraesternal eje largo</td><td>Distancia mínima entre la punta de la valva anterior mitral y el septum, al inicio de la diástole</td><td class="num">&gt; 7 mm: sugiere FEVI reducida</td></tr>
+    <tr><td><strong>TAPSE</strong></td><td>Apical 4 cámaras</td><td>Modo M sobre el anillo tricuspídeo lateral</td><td class="num">&lt; 17 mm: función del VD reducida</td></tr>
+    <tr><td><strong>Derrame pericárdico</strong></td><td>La de mayor separación</td><td>Espacio negro en fin de diástole</td><td class="num">&lt; 10 / 10–20 / &gt; 20 mm</td></tr>
+  </table></div>
+  <figure><svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Separación septal del punto E en modo M" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="320" fill="#0b1f33" rx="10"/><rect x="40" y="24" width="520" height="272" fill="#06121f"/>
+<path d="M40,52 Q170,46 300,52 T560,52" fill="none" stroke="#8fa0b5" stroke-width="8"/>
+<path d="M40,96 Q100,99 160,95 T300,96 T430,95 T560,96" fill="none" stroke="#8fa0b5" stroke-width="22"/>
+<path d="M40,264 Q100,260 160,265 T300,264 T430,265 T560,264" fill="none" stroke="#8fa0b5" stroke-width="22"/>
+<g fill="none" stroke="#dfe7f1" stroke-width="3" stroke-linejoin="round"><path d="M60,196 L82,196 L100,128 L126,178 L152,150 L170,196 L260,196"/><path d="M60,206 L82,206 L100,236 L126,212 L152,226 L170,206 L260,206"/><path d="M260,196 L282,196 L300,128 L326,178 L352,150 L370,196 L460,196"/><path d="M260,206 L282,206 L300,236 L326,212 L352,226 L370,206 L460,206"/></g>
+<line x1="100" y1="107" x2="100" y2="128" stroke="#e8b860" stroke-width="3"/><line x1="92" y1="107" x2="108" y2="107" stroke="#e8b860" stroke-width="3"/><line x1="92" y1="128" x2="108" y2="128" stroke="#e8b860" stroke-width="3"/>
+<text x="86" y="122" font-size="13" font-weight="600" fill="#e8b860" text-anchor="end" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">EPSS</text><text x="114" y="128" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="start" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">E</text><text x="152" y="144" font-size="12" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">A</text>
+<text x="550" y="100" font-size="11" font-weight="600" fill="#0b1f33" text-anchor="end" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">septum</text><text x="550" y="268" font-size="11" font-weight="600" fill="#0b1f33" text-anchor="end" stroke="none" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pared posterior</text>
+<text x="500" y="186" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">valva anterior</text><text x="500" y="228" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">valva posterior</text><text x="548" y="44" font-size="11" font-weight="600" fill="#f4f7fb" text-anchor="end" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">VD</text>
+</svg><figcaption><b>Figura 15. EPSS en modo M.</b> El cursor pasa por la punta de las valvas mitrales en el eje largo paraesternal. La valva anterior dibuja una M en cada latido: la onda E es la apertura inicial. Un ventrículo que eyecta poco abre poco la mitral y la onda E queda lejos del septum. No sirve con estenosis mitral, insuficiencia aórtica importante ni hipertrofia septal marcada.</figcaption></figure>
+  <figure><svg viewBox="0 0 600 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TAPSE en modo M" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="260" fill="#0b1f33" rx="10"/><rect x="40" y="24" width="520" height="212" fill="#06121f"/>
+<path d="M40,190 L90,190 Q125,186 150,92 Q175,110 215,188 L270,190 Q305,186 330,92 Q355,110 395,188 L450,190 Q485,186 510,92 Q535,110 560,160" fill="none" stroke="#dfe7f1" stroke-width="5" stroke-linejoin="round"/>
+<line x1="60" y1="92" x2="200" y2="92" stroke="#e8b860" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="60" y1="190" x2="200" y2="190" stroke="#e8b860" stroke-width="1.5" stroke-dasharray="5 5"/>
+<line x1="72" y1="92" x2="72" y2="190" stroke="#e8b860" stroke-width="3"/>
+<text x="84" y="146" font-size="13" font-weight="600" fill="#e8b860" text-anchor="start" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">TAPSE</text><text x="330" y="78" font-size="11" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">sístole</text><text x="424" y="212" font-size="11" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">diástole</text>
+</svg><figcaption><b>Figura 16. TAPSE.</b> El anillo tricuspídeo sube hacia el ápex en cada sístole. Se mide la altura de ese desplazamiento con el cursor alineado al movimiento del anillo.</figcaption></figure>
+  <div class="box"><div class="t">Regla para medir</div><p>Mida solo sobre una imagen congelada de buena calidad y con el cursor perpendicular a la estructura. Una medida sobre un corte oblicuo es peor que una buena estimación visual. Si la medida contradice lo que ve, revise el corte.</p></div>
+</section>
+
+<section id="c7">
+  <h2><span class="n">CAPÍTULO 7</span>El pulmón en un minuto</h2>
+  <p>El currículo europeo de FoCUS incluye dos hallazgos pulmonares porque completan la respuesta en el paciente con disnea o choque. Se usa la misma sonda, con el marcador hacia la cabeza, en dos puntos anteriores y uno lateral de cada hemitórax.</p>
+  <figure><svg viewBox="0 0 600 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Líneas A y líneas B en ecografía pulmonar" font-family="Inter, system-ui, sans-serif">
+<rect width="600" height="262" fill="#0b1f33" rx="10"/><rect x="10" y="40" width="270" height="200" fill="#06121f"/>
+<rect x="10" y="40" width="270" height="34" fill="#2a3b50"/>
+<ellipse cx="45" cy="80" rx="26" ry="10" fill="#8fa0b5"/><rect x="22" y="86" width="46" height="154" fill="#02080f"/>
+<ellipse cx="245" cy="80" rx="26" ry="10" fill="#8fa0b5"/><rect x="222" y="86" width="46" height="154" fill="#02080f"/>
+<line x1="72" y1="96" x2="218" y2="96" stroke="#f4f7fb" stroke-width="4"/><text x="145" y="28" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Normal: líneas A</text><line x1="78" y1="140" x2="212" y2="140" stroke="#dfe7f1" stroke-width="2" stroke-opacity="0.7"/><line x1="78" y1="184" x2="212" y2="184" stroke="#dfe7f1" stroke-width="2" stroke-opacity="0.45"/><line x1="78" y1="228" x2="212" y2="228" stroke="#dfe7f1" stroke-width="2" stroke-opacity="0.25"/><rect x="310" y="40" width="270" height="200" fill="#06121f"/>
+<rect x="310" y="40" width="270" height="34" fill="#2a3b50"/>
+<ellipse cx="345" cy="80" rx="26" ry="10" fill="#8fa0b5"/><rect x="322" y="86" width="46" height="154" fill="#02080f"/>
+<ellipse cx="545" cy="80" rx="26" ry="10" fill="#8fa0b5"/><rect x="522" y="86" width="46" height="154" fill="#02080f"/>
+<line x1="372" y1="96" x2="518" y2="96" stroke="#f4f7fb" stroke-width="4"/><text x="445" y="28" font-size="13" font-weight="600" fill="#f4f7fb" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Congestión: ≥ 3 líneas B</text><path d="M395,97 L386,240 L404,240 Z" fill="#dfe7f1" fill-opacity=".8"/><path d="M430,97 L421,240 L439,240 Z" fill="#dfe7f1" fill-opacity=".8"/><path d="M462,97 L453,240 L471,240 Z" fill="#dfe7f1" fill-opacity=".8"/><path d="M498,97 L489,240 L507,240 Z" fill="#dfe7f1" fill-opacity=".8"/>
+<text x="145" y="88" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#06121f" stroke-width="4" paint-order="stroke" stroke-linejoin="round">pleura</text><text x="45" y="256" font-size="11" font-weight="600" fill="#e8b860" text-anchor="middle" stroke="#0b1f33" stroke-width="4" paint-order="stroke" stroke-linejoin="round">costilla</text></svg><figcaption><b>Figura 17. Líneas A y líneas B.</b> Izquierda: pulmón aireado, con repeticiones horizontales de la línea pleural. Derecha: líneas B, verticales, que nacen en la pleura, llegan al fondo de la pantalla y se mueven con la respiración.</figcaption></figure>
+  <ul>
+    <li><strong>Tres o más líneas B</strong> por espacio, en dos o más zonas de ambos lados: pulmón húmedo. Con ventrículo deprimido y cava dilatada apoya congestión cardíaca.</li>
+    <li><strong>Derrame pleural:</strong> espacio negro sobre el diafragma en la línea axilar posterior, con el pulmón flotando dentro.</li>
+    <li>Líneas B en un solo lado o en parches orientan a neumonía u otra causa pulmonar.</li>
+  </ul>
+</section>
+
+<section id="c8">
+  <h2><span class="n">CAPÍTULO 8</span>Escenarios</h2>
+  <h3>Choque</h3>
+  <div class="tw"><table>
+    <tr><th>Tipo</th><th>Ventrículo izquierdo</th><th>Ventrículo derecho</th><th>Vena cava</th><th>Otros</th></tr>
+    <tr><td><strong>Hipovolémico</strong></td><td>Pequeño, hiperdinámico</td><td>Pequeño</td><td>Pequeña, colapsa</td><td>Líneas A</td></tr>
+    <tr><td><strong>Cardiogénico</strong></td><td>Deprimido, a menudo dilatado</td><td>Variable</td><td>Dilatada, fija</td><td>Líneas B bilaterales</td></tr>
+    <tr><td><strong>Taponamiento</strong></td><td>Pequeño</td><td>Colapso diastólico</td><td>Dilatada, fija</td><td>Derrame circunferencial</td></tr>
+    <tr><td><strong>Tromboembolia pulmonar</strong></td><td>Pequeño, en D</td><td>Dilatado, hipocinético</td><td>Dilatada, fija</td><td>Líneas A</td></tr>
+    <tr><td><strong>Distributivo</strong></td><td>Hiperdinámico, tamaño normal</td><td>Normal</td><td>Normal o pequeña</td><td>Según el foco</td></tr>
+  </table></div>
+  <p>Los patrones se mezclan. El paciente séptico puede tener además el ventrículo deprimido, y el paciente con falla cardíaca puede estar hipovolémico por diuréticos.</p>
+
+  <h3>Disnea</h3>
+  <ul>
+    <li>Ventrículo izquierdo deprimido, cava dilatada y líneas B bilaterales: falla cardíaca descompensada.</li>
+    <li>Corazón normal con líneas A: exacerbación de enfermedad obstructiva, o tromboembolia sin repercusión.</li>
+    <li>Ventrículo derecho dilatado con pulmón seco: tromboembolia o hipertensión pulmonar.</li>
+    <li>Derrame pericárdico o pleural grande: causa directa.</li>
+  </ul>
+
+  <h3>Paro cardíaco</h3>
+  <ol>
+    <li>Prepare el equipo y la sonda en posición subcostal <strong>durante</strong> las compresiones.</li>
+    <li>Adquiera solo en la pausa de verificación de pulso, en 10 segundos o menos. Otra persona cuenta en voz alta.</li>
+    <li>Guarde el clip, reanude las compresiones e interprete después.</li>
+  </ol>
+  <p>Busque cuatro cosas: si hay movimiento cardíaco organizado, derrame con taponamiento, ventrículo derecho muy dilatado y ventrículo izquierdo vacío. El ventrículo derecho se dilata en cualquier paro prolongado, así que ese hallazgo aislado no confirma tromboembolia.</p>
+  <div class="box bad"><div class="t">Límite absoluto</div><p>El ultrasonido nunca prolonga la pausa de las compresiones. Si no hay imagen en 10 segundos, se suelta la sonda.</p></div>
+
+  <h3>Dolor torácico</h3>
+  <p>El FoCUS no descarta síndrome coronario agudo ni síndrome aórtico. Sí cambia la conducta cuando encuentra derrame pericárdico, ventrículo derecho dilatado o disfunción grave del ventrículo izquierdo. Derrame pericárdico con dolor de características aórticas es una emergencia quirúrgica hasta demostrar lo contrario.</p>
+
+  <h3>Sospecha de tromboembolia pulmonar</h3>
+  <ul>
+    <li>Un ventrículo derecho normal <strong>no</strong> descarta tromboembolia en el paciente estable.</li>
+    <li>En el paciente en choque, un ventrículo derecho de tamaño y función normales hace muy improbable que la tromboembolia sea la causa del choque.</li>
+    <li>Ventrículo derecho dilatado con pared gruesa sugiere enfermedad crónica, no evento agudo.</li>
+  </ul>
+</section>
+
+<section id="c9">
+  <h2><span class="n">CAPÍTULO 9</span>Límites y errores</h2>
+  <h3>Pida ecocardiograma formal cuando</h3>
+  <ul>
+    <li>Encuentre cualquier anormalidad no documentada antes.</li>
+    <li>El FoCUS sea normal y el paciente siga con síntomas o sospecha de causa cardíaca.</li>
+    <li>Sospeche valvulopatía, masa, taponamiento o complicación mecánica.</li>
+    <li>Lo que ve no concuerde con la clínica.</li>
+    <li>Ingrese un paciente con falla cardíaca descompensada sin estudio completo reciente.</li>
+    <li>No logre al menos dos vistas interpretables. Esto se informa como estudio no diagnóstico.</li>
+  </ul>
+  <h3>Diez errores del principiante</h3>
+  <ol>
+    <li>Interpretar una imagen mala en vez de mejorarla o declararla no diagnóstica.</li>
+    <li>Concluir a partir de una sola vista.</li>
+    <li>Estimar buena función en un corte apical acortado.</li>
+    <li>Llamar dilatado a un ventrículo derecho visto en un corte angulado.</li>
+    <li>Confundir grasa epicárdica o derrame pleural con derrame pericárdico.</li>
+    <li>Medir la aorta creyendo que es la vena cava.</li>
+    <li>Usar la cava para decidir líquidos en un paciente ventilado.</li>
+    <li>Descartar tromboembolia, disección o infarto por un FoCUS normal.</li>
+    <li>Opinar sobre válvulas más allá de lo evidente.</li>
+    <li>No guardar clips ni dejar registro en la historia.</li>
+  </ol>
+</section>
+
+<section id="c10">
+  <h2><span class="n">CAPÍTULO 10</span>Lista de chequeo y reporte</h2>
+  <h3>Lista de adquisición</h3>
+  <div class="check">
+    <label><input type="checkbox" id="k1"><span>Preajuste cardíaco, marcador de pantalla a la derecha, datos del paciente.</span></label>
+    <label><input type="checkbox" id="k2"><span>Paraesternal eje largo: septum y pared posterior horizontales, mitral y aórtica visibles, sin ápex.</span></label>
+    <label><input type="checkbox" id="k3"><span>Profundidad aumentada un momento para buscar derrame posterior.</span></label>
+    <label><input type="checkbox" id="k4"><span>Paraesternal eje corto: ventrículo izquierdo circular a nivel de papilares.</span></label>
+    <label><input type="checkbox" id="k5"><span>Apical de cuatro cámaras: septum vertical, ápex en el vértice, sin acortar.</span></label>
+    <label><input type="checkbox" id="k6"><span>Subcostal de cuatro cámaras con pericardio completo visible.</span></label>
+    <label><input type="checkbox" id="k7"><span>Vena cava demostrada entrando en la aurícula, medida y con maniobra de inhalación.</span></label>
+    <label><input type="checkbox" id="k8"><span>Un clip guardado por vista.</span></label>
+    <label><input type="checkbox" id="k9"><span>Cada hallazgo confirmado en una segunda vista.</span></label>
+    <label><input type="checkbox" id="k10"><span>Reporte en la historia y decisión sobre eco formal.</span></label>
+  </div>
+  <h3>Plantilla de reporte</h3>
+  <p>El FoCUS se registra como parte del examen físico y nunca con el formato de un ecocardiograma.</p>
+<pre class="report" id="rep">ULTRASONIDO CARDÍACO ENFOCADO (FoCUS)
+Fecha y hora:            Operador:
+Indicación:
+Calidad: adecuada / limitada / no diagnóstica
+Vistas obtenidas: PLAX / PSAX / A4C / subcostal / VCI
+
+1. Función sistólica del VI: hiperdinámica / normal / reducida / muy reducida
+   Tamaño del VI: normal / dilatado
+2. VD: normal / dilatado      Septum aplanado: sí / no
+3. Derrame pericárdico: ausente / pequeño / moderado / grande
+   Colapso de cavidades derechas: sí / no
+4. VCI: ___ mm, colapso mayor / menor del 50 %
+5. Otros hallazgos gruesos:
+   Líneas B bilaterales: sí / no     Derrame pleural: sí / no
+
+Impresión:
+Conducta:
+Eco formal solicitado: sí / no
+Estudio preliminar enfocado. No reemplaza al ecocardiograma.</pre>
+  <button type="button" id="copy">Copiar plantilla</button> <span id="copied" role="status" style="font-size:14px;color:var(--muted)"></span>
+</section>
+
+<section id="c11">
+  <h2><span class="n">CAPÍTULO 11</span>Ruta de entrenamiento y taller</h2>
+  <p>Las guías coinciden en el orden: primero la teoría, después la práctica supervisada con pacientes reales en el equipo que se va a usar, y luego una bitácora de casos revisada por un experto. La guía americana menciona que 20 a 30 estudios pueden bastar para un alcance limitado. El currículo europeo pide revisar 25 casos grabados y completar 50 estudios en bitácora.</p>
+  <div class="tw"><table>
+    <tr><th>Fase</th><th>Qué se hace</th><th>Meta</th></tr>
+    <tr><td><strong>1. Prelectura</strong></td><td>Este manual y la autoevaluación</td><td>12 de 15 respuestas correctas</td></tr>
+    <tr><td><strong>2. Taller</strong></td><td>Cuatro estaciones rotatorias con modelo sano y casos en video</td><td>Las cinco vistas en un modelo, sin ayuda</td></tr>
+    <tr><td><strong>3. Bitácora</strong></td><td>30 estudios en pacientes hospitalizados, con clips guardados; los 10 primeros con supervisión directa</td><td>Concordancia con el revisor o con el eco formal</td></tr>
+    <tr><td><strong>4. Evaluación</strong></td><td>Examen práctico: cinco vistas en 10 minutos y lectura de 10 clips</td><td>Aval para FoCUS dentro del servicio</td></tr>
+  </table></div>
+  <h3>Estaciones del taller</h3>
+  <div class="grid2">
+    <div class="card"><h4>Estación 1</h4><p>Equipo, marcador, profundidad y ganancia. Paraesternal eje largo y eje corto.</p></div>
+    <div class="card"><h4>Estación 2</h4><p>Apical de cuatro cámaras. Reconocer y corregir el acortamiento.</p></div>
+    <div class="card"><h4>Estación 3</h4><p>Subcostal y vena cava. Medición y maniobra de inhalación. Simulación de la pausa de 10 segundos.</p></div>
+    <div class="card"><h4>Estación 4</h4><p>Casos en video: disfunción grave, taponamiento, ventrículo derecho dilatado, hipovolemia. Diligenciar el reporte.</p></div>
+  </div>
+  <p>Esta ruta es una propuesta inicial. Las cifras de la bitácora y la duración de cada estación se ajustan al número de médicos y de equipos disponibles.</p>
+</section>
+
+<section id="c12">
+  <h2><span class="n">CAPÍTULO 12</span>Autoevaluación</h2>
+  <p>Quince preguntas. Cada una muestra la explicación al responder.</p>
+  <div id="quiz"></div>
+  <div id="score">Respondidas 0 de 15</div>
+</section>
+
+<section id="c13">
+  <h2><span class="n">FUENTES</span>Referencias</h2>
+  <ol class="refs">
+    <li>Spencer KT, et al. Focused cardiac ultrasound: recommendations from the American Society of Echocardiography. J Am Soc Echocardiogr 2013;26:567-81. <a href="https://www.asecho.org/wp-content/uploads/2025/04/FCU.pdf">Texto completo</a></li>
+    <li>Neskovic AN, et al. Focus cardiac ultrasound core curriculum and core syllabus of the European Association of Cardiovascular Imaging. Eur Heart J Cardiovasc Imaging 2018;19:475-81. <a href="https://escardio.org/static-file/Escardio/Subspecialty/EACVI/Education/Core%20Syllabi/eacvi-focus-core-curriculum-and-core-syllabus.pdf">Texto completo</a></li>
+    <li>Labovitz AJ, et al. Focused cardiac ultrasound in the emergent setting: a consensus statement of the American Society of Echocardiography and American College of Emergency Physicians. J Am Soc Echocardiogr 2010;23:1225-30.</li>
+    <li>Via G, et al. International evidence-based recommendations for focused cardiac ultrasound. J Am Soc Echocardiogr 2014;27:683.e1-33.</li>
+    <li>Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults. J Am Soc Echocardiogr 2015;28:1-39. Fuente de los valores de vena cava, TAPSE y dimensiones.</li>
+    <li>Rudski LG, et al. Guidelines for the echocardiographic assessment of the right heart in adults. J Am Soc Echocardiogr 2010;23:685-713.</li>
+    <li>Adler Y, et al. 2015 ESC Guidelines for the diagnosis and management of pericardial diseases. Eur Heart J 2015;36:2921-64. Fuente de la clasificación del derrame.</li>
+    <li>Konstantinides SV, et al. 2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.</li>
+    <li>McKaigney CJ, et al. E-point septal separation: a bedside tool for emergency physician assessment of left ventricular ejection fraction. Am J Emerg Med 2014;32:493-7.</li>
+  </ol>
+</section>
+
+</div></main>
+<footer>Material docente. Las ilustraciones son esquemas originales y no reproducen imágenes de pacientes ni figuras de las guías citadas. El FoCUS es un estudio preliminar y no reemplaza al ecocardiograma formal.</footer>
+
+<script>
+const Q = [
+ ["¿Cuál es la diferencia central entre un FoCUS y un ecocardiograma limitado?",
+  ["El FoCUS usa menos vistas","El FoCUS responde preguntas predefinidas de presente o ausente y es preliminar","El FoCUS no necesita guardar imágenes","El eco limitado no usa Doppler"],1,
+  "Enfocado se refiere a la pregunta y al alcance del operador. El eco limitado tiene menos imágenes pero mantiene el estándar diagnóstico."],
+ ["En el preajuste cardíaco, para el eje largo paraesternal el marcador de la sonda apunta hacia:",
+  ["El hombro izquierdo","La cabeza","El hombro derecho","La izquierda del paciente"],2,
+  "Hombro derecho, a las 10. Al rotar 90° en sentido horario queda hacia el hombro izquierdo y se obtiene el eje corto."],
+ ["En un eje largo paraesternal bien obtenido:",
+  ["Se ve el ápex en el centro","El septum y la pared posterior corren casi horizontales y no se ve el ápex","Se ven las cuatro cámaras","El ventrículo izquierdo es circular"],1,
+  "Si aparece el ápex la sonda está muy lateral. El ventrículo debe salir por el borde izquierdo de la pantalla."],
+ ["En el eje corto el ventrículo izquierdo se ve ovalado. Lo correcto es:",
+  ["Informar dilatación","Aumentar la ganancia","Corregir la rotación porque el corte es oblicuo","Pasar a la apical"],2,
+  "El eje corto verdadero es circular. Un óvalo indica corte oblicuo y falsea la contractilidad."],
+ ["En la apical de cuatro cámaras el ventrículo se ve corto, redondo y con un ápex que contrae vigorosamente. Esto indica:",
+  ["Función hiperdinámica","Corte acortado: hay que bajar un espacio y lateralizar","Hipertrofia apical","Derrame apical"],1,
+  "El acortamiento corta el ventrículo por delante del ápex verdadero y sobrestima la fracción de eyección."],
+ ["¿Cuál vista se usa primero durante un paro cardíaco?",
+  ["Paraesternal eje largo","Apical de cuatro cámaras","Subcostal","Supraesternal"],2,
+  "No interfiere con las compresiones y se adquiere en la pausa de verificación de pulso, en 10 segundos o menos."],
+ ["Un espacio negro posterior que pasa por detrás de la aorta descendente corresponde a:",
+  ["Derrame pericárdico","Derrame pleural izquierdo","Grasa epicárdica","Aurícula izquierda dilatada"],1,
+  "El pericárdico pasa por delante de la aorta descendente; el pleural, por detrás."],
+ ["Paciente hipotenso con derrame pericárdico moderado y vena cava de 14 mm que colapsa por completo al inhalar. Lo más probable es que:",
+  ["Tenga taponamiento","El derrame no sea la causa de la hipotensión","Necesite pericardiocentesis inmediata","Tenga tromboembolia pulmonar"],1,
+  "Una cava que colapsa normalmente hace muy improbable el taponamiento. Busque hipovolemia u otra causa y pida eco formal."],
+ ["Vena cava de 24 mm con colapso menor del 50 % en un paciente que respira espontáneamente sugiere una presión de aurícula derecha de:",
+  ["3 mmHg","8 mmHg","15 mmHg","No se puede estimar"],2,
+  "Mayor de 21 mm y colapso menor del 50 % corresponde a 15 mmHg, con rango de 10 a 20."],
+ ["¿En cuál paciente la tabla de vena cava NO es confiable?",
+  ["Falla cardíaca en respiración espontánea","Ventilación mecánica con presión positiva","Deshidratación por diarrea","Hemorragia digestiva"],1,
+  "La presión positiva dilata la cava y cambia su comportamiento respiratorio."],
+ ["Para decir que el ventrículo derecho está dilatado en la apical de cuatro cámaras, se espera que:",
+  ["Mida la mitad del izquierdo","Iguale o supere al izquierdo y forme el ápex","Tenga banda moderadora visible","La tricúspide esté más apical que la mitral"],1,
+  "El derecho normal mide hasta dos tercios del izquierdo y no llega al ápex. La banda moderadora y la inserción tricuspídea son anatomía normal."],
+ ["Un EPSS de 14 mm en un paciente sin valvulopatía sugiere:",
+  ["Función sistólica normal","Fracción de eyección reducida","Estenosis mitral","Hipovolemia"],1,
+  "Más de 7 mm sugiere fracción reducida. Cuanto mayor la distancia, peor la función."],
+ ["Paciente con disnea aguda, FoCUS normal y sospecha clínica de tromboembolia pulmonar. Lo correcto es:",
+  ["Descartar tromboembolia","Continuar el estudio diagnóstico habitual","Repetir el FoCUS en 24 horas","Iniciar diuréticos"],1,
+  "Un ventrículo derecho normal no descarta tromboembolia en el paciente estable."],
+ ["Ventrículo izquierdo pequeño e hiperdinámico, cava pequeña que colapsa y líneas A en un paciente en choque orientan a:",
+  ["Choque cardiogénico","Taponamiento","Hipovolemia","Tromboembolia masiva"],2,
+  "Corazón vacío y vigoroso con cava colapsada. El distributivo se parece, pero con ventrículo de tamaño normal."],
+ ["¿Cuál hallazgo queda por fuera del alcance del FoCUS?",
+  ["Derrame pericárdico grande","Función muy reducida del ventrículo izquierdo","Gravedad de una insuficiencia mitral","Vena cava dilatada y fija"],2,
+  "Graduar valvulopatías requiere Doppler y ecocardiograma formal. El FoCUS solo señala lo evidente y remite."]
+];
+const quiz = document.getElementById('quiz'), score = document.getElementById('score');
+let done = 0, good = 0;
+Q.forEach((q, i) => {
+  const d = document.createElement('div'); d.className = 'q';
+  const p = document.createElement('p'); p.className = 'qq'; p.textContent = (i + 1) + '. ' + q[0]; d.appendChild(p);
+  q[1].forEach((o, j) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o;
+    b.addEventListener('click', () => {
+      if (d.classList.contains('done')) return;
+      d.classList.add('done'); done++;
+      if (j === q[2]) { good++; b.classList.add('right'); }
+      else { b.classList.add('wrong'); d.querySelectorAll('.opt')[q[2]].classList.add('right'); }
+      score.textContent = 'Respondidas ' + done + ' de ' + Q.length + ' · Correctas ' + good + (done === Q.length ? (good >= 12 ? ' · Meta cumplida' : ' · Repase y vuelva a intentar') : '');
+    });
+    d.appendChild(b);
+  });
+  const w = document.createElement('p'); w.className = 'why'; w.textContent = q[3]; d.appendChild(w);
+  quiz.appendChild(d);
+});
+document.getElementById('copy').addEventListener('click', () => {
+  const t = document.getElementById('rep').textContent, s = document.getElementById('copied');
+  navigator.clipboard.writeText(t).then(() => { s.textContent = 'Copiada'; }).catch(() => { s.textContent = 'No se pudo copiar: seleccione el texto manualmente'; });
+});
+</script>
+</body>
+</html>
